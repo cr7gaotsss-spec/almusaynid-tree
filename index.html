@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شجرة عائلة المسيند</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f4efe6;
+      --card-bg: #fffdf9;
+      --border-gold: #b5945b;
+      --line-color: #8c6d3f;
+      --wife-bg: #fdf6f8;
+      --wife-border: #c98a9e;
+      --daughter-bg: #fff9fb;
+      --text-dark: #2c2419;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #fbf8f1 0%, #e7decb 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* شريط التحكم العلوي */
+    .topbar {
+      background: #2c2419;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #e6c78b;
+    }
+
+    .btn {
+      background: var(--border-gold);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #5a4a35; }
+    .btn-danger { background: #b94a48; padding: 3px 8px; font-size: 0.75rem; margin-top: 4px; }
+
+    /* حاوية الشجرة */
+    .tree-wrapper {
+      padding: 40px 20px;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .tree {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tree ul {
+      padding-top: 24px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      padding-right: 0;
+      list-style: none;
+    }
+
+    .tree li {
+      float: right;
+      text-align: center;
+      list-style-type: none;
+      position: relative;
+      padding: 24px 12px 0 12px;
+    }
+
+    /* خطوط الربط الهرمية */
+    .tree li::before, .tree li::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      border-top: 2px solid var(--line-color);
+      width: 50%;
+      height: 24px;
+    }
+    .tree li::after {
+      right: 50%;
+      left: auto;
+      border-right: 2px solid var(--line-color);
+    }
+    .tree li:only-child::after, .tree li:only-child::before {
+      display: none;
+    }
+    .tree li:only-child { padding-top: 0; }
+    .tree li:first-child::before, .tree li:last-child::after {
+      border: 0 none;
+    }
+    .tree li:last-child::before {
+      border-right: 2px solid var(--line-color);
+      border-radius: 0 6px 0 0;
+    }
+    .tree li:first-child::after {
+      border-radius: 6px 0 0 0;
+    }
+    .tree ul ul::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      border-left: 2px solid var(--line-color);
+      width: 0;
+      height: 24px;
+    }
+
+    /* وحدة الرجل + خانة زوجته وبناته */
+    .family-unit {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* بطاقة الرجل */
+    .person-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 8px 12px;
+      min-width: 125px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--border-gold);
+      object-fit: cover;
+      background: #efe6d5;
+      margin-bottom: 6px;
+    }
+
+    .person-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-dark);
+    }
+
+    /* خانة الزوجة والبنات بجانب الرجل */
+    .women-box {
+      background: var(--wife-bg);
+      border: 1.5px dashed var(--wife-border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      min-width: 120px;
+      text-align: right;
+      position: relative;
+      margin-top: 6px;
+    }
+
+    .women-box::before {
+      content: '';
+      position: absolute;
+      right: -10px;
+      top: 22px;
+      width: 10px;
+      border-top: 2px dashed var(--wife-border);
+    }
+
+    .women-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #9e4d68;
+      border-bottom: 1px solid #edd2db;
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+    }
+
+    .woman-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--daughter-bg);
+      border: 1px solid #ebd5dc;
+      border-radius: 8px;
+      padding: 3px 6px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .woman-info {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .woman-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--wife-border);
+    }
+
+    /* نافذة الإضافة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      background: #fffdf9;
+      border: 2px solid var(--border-gold);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      text-align: right;
+    }
+    .modal h2 { margin-top: 0; font-size: 1.15rem; color: #2c2419; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.9rem; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cbb894;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .status-bar {
+      text-align: center;
+      padding: 8px;
+      font-size: 0.85rem;
+      color: #5a4a35;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>شجرة عائلة المسيند</h1>
+    <div>
+      <button class="btn" onclick="openModal()">+ إضافة فرد جديد</button>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status-bar">جاري الاتصال بقاعدة البيانات...</div>
+
+  <div class="tree-wrapper">
+    <div id="treeContainer" class="tree"></div>
+  </div>
+
+  <!-- نافذة إضافة فرد -->
+  <div id="personModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>إضافة فرد للشجرة</h2>
+
+      <div class="form-group">
+        <label>نوع الإضافة (صلة القرابة)</label>
+        <select id="relationType" onchange="toggleParentField()">
+          <option value="root">الجد المؤسس (أعلى الشجرة)</option>
+          <option value="son">ابن (يتفرع منه أبناء مستقبلاً)</option>
+          <option value="wife">زوجة (تظهر في الخانة الجانبية للرجل)</option>
+          <option value="daughter">بنت (تظهر في الخانة الجانبية للأب)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="parentGroup" style="display:none;">
+        <label id="parentLabel">اختر الأب / الزوج</label>
+        <select id="relatedManId"></select>
+      </div>
+
+      <div class="form-group">
+        <label>الاسم</label>
+        <input type="text" id="personName" placeholder="مثال: صالح أو عبدالله" />
+      </div>
+
+      <div class="form-group">
+        <label>رابط الصورة (اختياري)</label>
+        <input type="url" id="personPhoto" placeholder="https://..." />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+        <button class="btn" onclick="savePerson()">حفظ في قاعدة البيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ربط Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAe8JyTNoGIUC4Vlsg9p0KmfgLZcI6tRd8",
+      authDomain: "family-tree-e4174.firebaseapp.com",
+      projectId: "family-tree-e4174",
+      storageBucket: "family-tree-e4174.firebasestorage.app",
+      messagingSenderId: "789771083087",
+      appId: "1:789771083087:web:69d776afebae0a7d91b93a",
+      measurementId: "G-GW4N8HK5T8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const membersCol = collection(db, "family_members");
+
+    const defaultManImg = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
+    const defaultWomanImg = "https://cdn-icons-png.flaticon.com/512/4140/4140047.png";
+
+    let allMembers = [];
+
+    // الاستماع الفوري للبيانات من قاعدة البيانات
+    const q = query(membersCol, orderBy("createdAt", "asc"));
+    onSnapshot(q, (snapshot) => {
+      allMembers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("statusBar").textContent =
+        `متصل بقاعدة البيانات — إجمالي الأفراد المحفوظين: ${allMembers.length}`;
+      renderTree();
+      updateMenDropdown();
+    }, (err) => {
+      console.error(err);
+      document.getElementById("statusBar").textContent =
+        "تعذر الاتصال بقاعدة البيانات، تحقق من قواعد الأمان في Firestore.";
+    });
+
+    // رسم الشجرة الهرمية
+    function renderTree() {
+      const container = document.getElementById("treeContainer");
+      const men = allMembers.filter(m => m.type === "root" || m.type === "son");
+      const roots = men.filter(m => m.type === "root" || !m.relatedManId);
+
+      if (roots.length === 0) {
+        container.innerHTML = "<p>الشجرة فارغة حالياً. اضغط على <b>+ إضافة فرد جديد</b> لإضافة الجد الأول.</p>";
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      roots.forEach(root => ul.appendChild(buildManNode(root)));
+      container.innerHTML = "";
+      container.appendChild(ul);
+    }
+
+    function buildManNode(man) {
+      const li = document.createElement("li");
+
+      const wives = allMembers.filter(m => m.type === "wife" && m.relatedManId === man.id);
+      const daughters = allMembers.filter(m => m.type === "daughter" && m.relatedManId === man.id);
+      const sons = allMembers.filter(m => m.type === "son" && m.relatedManId === man.id);
+
+      let womenHtml = "";
+      if (wives.length > 0 || daughters.length > 0) {
+        womenHtml += `<div class="women-box">`;
+        if (wives.length > 0) {
+          womenHtml += `<div class="women-title">الزوجة</div>`;
+          wives.forEach(w => {
+            womenHtml += `
+              <div class="woman-item">
+                <div class="woman-info">
+                  <img class="woman-avatar" src="${w.photo || defaultWomanImg}" />
+                  <span>${w.name}</span>
+                </div>
+                <button class="btn btn-danger" onclick="removeMember('${w.id}')">×</button>
+              </div>`;
+          });
+        }
+        if (daughters.length > 0) {
+          womenHtml += `<div class="women-title" style="margin-top:4px;">البنات</div>`;
+          daughters.forEach(d => {
+            womenHtml += `
+              <div class="woman-item">
+                <div class="woman-info">
+                  <img class="woman-avatar" src="${d.photo || defaultWomanImg}" />
+                  <span>${d.name}</span>
+                </div>
+                <button class="btn btn-danger" onclick="removeMember('${d.id}')">×</button>
+              </div>`;
+          });
+        }
+        womenHtml += `</div>`;
+      }
+
+      li.innerHTML = `
+        <div class="family-unit">
+          <div class="person-card">
+            <img class="avatar" src="${man.photo || defaultManImg}" />
+            <div class="person-name">${man.name}</div>
+            <button class="btn btn-danger" onclick="removeMember('${man.id}')">حذف</button>
+          </div>
+          ${womenHtml}
+        </div>
+      `;
+
+      if (sons.length > 0) {
+        const childrenUl = document.createElement("ul");
+        sons.forEach(son => childrenUl.appendChild(buildManNode(son)));
+        li.appendChild(childrenUl);
+      }
+
+      return li;
+    }
+
+    function updateMenDropdown() {
+      const select = document.getElementById("relatedManId");
+      const men = allMembers.filter(m => m.type === "root" || m.type === "son");
+      select.innerHTML = men.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+    }
+
+    // دوال الواجهة العامة
+    window.openModal = () => {
+      document.getElementById("personModal").classList.add("active");
+      toggleParentField();
+    };
+    window.closeModal = () => {
+      document.getElementById("personModal").classList.remove("active");
+    };
+    window.toggleParentField = () => {
+      const type = document.getElementById("relationType").value;
+      const group = document.getElementById("parentGroup");
+      const label = document.getElementById("parentLabel");
+      if (type === "root") {
+        group.style.display = "none";
+      } else {
+        group.style.display = "block";
+        label.textContent = type === "wife" ? "اختر الزوج" : "اختر الأب";
+      }
+    };
+
+    window.savePerson = async () => {
+      const type = document.getElementById("relationType").value;
+      const name = document.getElementById("personName").value.trim();
+      const photo = document.getElementById("personPhoto").value.trim();
+      const relatedManId = type === "root" ? null : document.getElementById("relatedManId").value;
+
+      if (!name) {
+        alert("يرجى كتابة الاسم أولاً");
+        return;
+      }
+      if (type !== "root" && !relatedManId) {
+        alert("يرجى إضافة الجد المؤسس أولاً قبل إضافة الأبناء أو الزوجات");
+        return;
+      }
+
+      await addDoc(membersCol, {
+        type,
+        name,
+        photo,
+        relatedManId,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("personName").value = "";
+      document.getElementById("personPhoto").value = "";
+      closeModal();
+    };
+
+    window.removeMember = async (id) => {
+      if (confirm("هل أنت متأكد من حذف هذا الاسم؟")) {
+        await deleteDoc(doc(db, "family_members", id));
+      }
+    };
+  </script>
+</body>
+</html>
