@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+< lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -500,7 +500,47 @@
       if (confirm("هل أنت متأكد من حذف هذا الاسم؟")) {
         await deleteDoc(doc(db, "family_members", id));
       }
-    };
-  </script>
-</body>
-</html>
+<script>
+(function () {
+  const SECRET_CODE = "المسيند";
+  const STORAGE_KEY = "almusaynid_unlocked_v1";
+
+  const overlay = document.getElementById("family-lock-overlay");
+  const input = document.getElementById("family-pass-input");
+  const btn = document.getElementById("family-pass-btn");
+  const errorEl = document.getElementById("family-pass-error");
+
+  if (!overlay || !input || !btn) return;
+
+  function unlock() {
+    if (overlay) overlay.style.display = "none";
+  }
+
+  function checkCode() {
+    const val = (input.value || "").trim();
+    if (val === SECRET_CODE) {
+      try {
+        localStorage.setItem(STORAGE_KEY, "1");
+      } catch (e) {}
+      unlock();
+    } else {
+      errorEl.textContent = "انقلع يالقوف";
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "1") {
+      unlock();
+      return;
+    }
+  } catch (e) {}
+
+  btn.addEventListener("click", checkCode);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") checkCode();
+  });
+})();
+</script>
+    
